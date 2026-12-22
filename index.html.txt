@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 雙人澳港自由行 ✈️ 旅遊手冊</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      background-color: #F0F8FF;
+    }
+    .handdrawn-border {
+      border: 3px solid #3A86C8;
+      box-shadow: 4px 4px 0px #2B5985;
+    }
+    .custom-card {
+      border-radius: 20px;
+      background-color: #FFFFFF;
+      box-shadow: 0 8px 16px rgba(58, 134, 200, 0.08);
+      border: 2px solid #E1F0FA;
+    }
+    .nav-active {
+      background-color: #3A86C8;
+      color: white;
+      transform: scale(1.05);
+    }
+    /* 隱藏滾動條但保留功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-700 min-h-screen pb-24 md:pb-6">
+  <div id="app" class="max-w-md mx-auto md:max-w-2xl px-4 py-4" v-cloak>
+    
+    <!-- 頂部 Header 與狀態列 -->
+    <header class="custom-card p-4 mb-4 bg-gradient-to-r from-sky-100 to-blue-50 border-sky-200">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">✈️</span>
+          <div>
+            <h1 class="text-lg font-bold text-sky-900">2027 雙人澳港自由行</h1>
+            <p class="text-xs text-sky-600 font-medium">2/18 - 3/2 (13天12夜) • 雙人漫遊</p>
+          </div>
+        </div>
+        <!-- 旅伴共編狀態 -->
+        <button @click="showCollabModal = true" class="bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs px-3 py-1.5 rounded-full font-bold shadow-sm flex items-center gap-1 transition-all">
+          <i class="fa-solid fa-user-group text-amber-800"></i>
+          <span>共編分享</span>
+        </button>
+      </div>
+      
+      <!-- 城市進度條與倒數 -->
+      <div class="flex items-center justify-between text-xs text-slate-500 mt-3 pt-2.5 border-t border-sky-100/60">
+        <div class="flex gap-1.5 items-center">
+          <span class="px-2 py-0.5 bg-sky-200 text-sky-800 rounded-md font-bold">墨爾本 2/18-2/24</span>
+          <span class="text-sky-300">➔</span>
+          <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md font-bold">布里斯本 2/24-3/1</span>
+          <span class="text-sky-300">➔</span>
+          <span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-md font-bold">香港 3/1-3/2</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 分頁導覽列 (頂部/手機固定底部) -->
+    <nav class="custom-card p-2 mb-4 flex gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap bg-white/90 backdrop-blur">
+      <button v-for="tab in tabs" :key="tab.id" @click="currentTab = tab.id"
+              :class="['px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all', currentTab === tab.id ? 'nav-active shadow-md' : 'text-slate-500 hover:bg-sky-50']">
+        <span>{{ tab.icon }}</span>
+        <span>{{ tab.name }}</span>
+      </button>
+    </nav>
+
+    <!-- ==================== 第一頁：航班住宿 ==================== -->
+    <div v-if="currentTab === 'flights-stays'" class="space-y-4">
+      <!-- 航班資訊 -->
+      <div class="custom-card p-4">
+        <div class="flex items-center gap-2 mb-3 border-b pb-2 border-dashed border-sky-100">
+          <span class="text-xl">✈️</span>
+          <h2 class="text-base font-bold text-sky-900">全程航班資訊 (4段航程)</h2>
+        </div>
+        
+        <div class="space-y-3">
+          <div v-for="(flight, i) in flights" :key="i" class="p-3 bg-sky-50/60 rounded-xl border border-sky-100">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full" :class="flight.tagClass">{{ flight.tag }}</span>
+              <span class="text-xs text-sky-600 font-bold"><i class="fa-solid fa-plane-departure mr-1"></i>{{ flight.date }}</span>
+            </div>
+            <div class="flex justify-between items-center text-sm font-bold text-slate-800">
+              <div class="text-left">
+                <p class="text-xs text-slate-400">起飛</p>
+                <p>{{ flight.from }} <span class="text-sky-700">{{ flight.depTime }}</span></p>
+              </div>
+              <div class="flex flex-col items-center flex-1 px-3">
+                <span class="text-[10px] text-slate-400 font-normal">⏱️ {{ flight.duration }}</span>
+                <div class="w-full h-0.5 bg-dashed bg-sky-300 relative my-1">
+                  <div class="absolute -top-1 left-1/2 -translate-x-1/2 bg-white px-1"><i class="fa-solid fa-plane text-sky-500 text-[10px]"></i></div>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-xs text-slate-400">抵達</p>
+                <p><span class="text-sky-700">{{ flight.arrTime }}</span> {{ flight.to }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 住宿資訊 -->
+      <div class="custom-card p-4">
+        <div class="flex items-center gap-2 mb-3 border-b pb-2 border-dashed border-sky-100">
+          <span class="text-xl">🏨</span>
+          <h2 class="text-base font-bold text-sky-900">住宿飯店清單 (全5間)</h2>
+        </div>
+        
+        <div class="space-y-3">
+          <div v-for="(hotel, idx) in hotels" :key="idx" class="p-3 bg-slate-50 rounded-xl border border-slate-100 relative overflow-hidden">
+            <div class="flex justify-between items-start mb-1.5">
+              <div>
+                <span class="text-[10px] px-2 py-0.5 font-bold rounded-full mr-2" :class="hotel.tagClass">{{ hotel.dates }}</span>
+                <span class="text-xs text-slate-500 font-medium">{{ hotel.nights }} 晚</span>
+              </div>
+              <span class="text-xs text-sky-700 font-bold bg-sky-50 px-2 py-0.5 rounded-md">{{ hotel.city }}</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-sm mb-1">{{ hotel.name }}</h3>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i>{{ hotel.address }}</p>
+            <div class="flex items-center gap-1 text-[11px] bg-white p-2 rounded-lg border border-slate-100">
+              <span class="text-amber-500">💡</span>
+              <p class="text-slate-600">{{ hotel.note }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 第二頁：每日行程 ==================== -->
+    <div v-if="currentTab === 'itinerary'" class="space-y-4">
+      <!-- 頂部日期快速切換時間軸 -->
+      <div class="custom-card p-3">
+        <p class="text-xs text-slate-400 font-bold mb-2 flex justify-between">
+          <span>📅 日期切換時間軸 (2/18 - 3/2)</span>
+          <span class="text-sky-600">Day {{ activeDayIndex + 1 }} / 13</span>
+        </p>
+        <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar whitespace-nowrap">
+          <button v-for="(day, idx) in itineraryDays" :key="idx"
+                  @click="activeDayIndex = idx"
+                  :class="['px-3 py-1.5 rounded-xl text-center flex flex-col items-center min-w-[64px] border transition-all', activeDayIndex === idx ? 'bg-sky-500 text-white border-sky-500 font-bold shadow-md' : 'bg-slate-50 text-slate-600 border-slate-100']">
+            <span class="text-[10px]">Day {{ idx + 1 }}</span>
+            <span class="text-xs font-bold">{{ day.date }}</span>
+            <span class="text-[9px] opacity-80">{{ day.city }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 當日行程內容 -->
+      <div class="custom-card p-4">
+        <div class="flex justify-between items-center mb-3 border-b pb-2.5 border-dashed border-sky-100">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📍</span>
+            <div>
+              <h2 class="font-bold text-slate-800 text-base">Day {{ activeDayIndex + 1 }} · {{ itineraryDays[activeDayIndex].date }}</h2>
+              <p class="text-xs text-sky-600 font-medium">地點：{{ itineraryDays[activeDayIndex].city }} ({{ itineraryDays[activeDayIndex].desc }})</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full">宿：{{ itineraryDays[activeDayIndex].stay }}</span>
+        </div>
+
+        <!-- 行程時間點 -->
+        <div class="relative pl-4 border-l-2 border-sky-200 space-y-4 py-2">
+          <div v-for="(item, idx) in itineraryDays[activeDayIndex].items" :key="idx" class="relative">
+            <!-- 時間圓點 -->
+            <div class="absolute -left-[23px] top-1 w-3.5 h-3.5 rounded-full border-2 border-sky-500 bg-white flex items-center justify-center">
+              <div class="w-1.5 h-1.5 rounded-full bg-sky-500"></div>
+            </div>
+            
+            <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-100">
+              <div class="flex items-center justify-between mb-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">{{ item.time }}</span>
+                  <span v-if="item.transport" class="text-[10px] px-1.5 py-0.5 bg-teal-50 text-teal-700 rounded-full font-medium">
+                    <i class="fa-solid fa-route mr-0.5"></i>{{ item.transport }}
+                  </span>
+                </div>
+                <span class="text-[10px] text-slate-400"><i class="fa-regular fa-clock mr-0.5"></i>{{ item.duration }}</span>
+              </div>
+              <h4 class="font-bold text-slate-800 text-sm mb-1">{{ item.spot }}</h4>
+              <p v-if="item.note" class="text-xs text-slate-500">{{ item.note }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-100 text-xs text-amber-950 flex gap-2">
+          <span>💡</span>
+          <p>提示：行程皆可與旅伴共編調整，預留彈性散步與排隊時間喔！</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 第三頁：記帳分帳 ==================== -->
+    <div v-if="currentTab === 'ledger'" class="space-y-4">
+      <!-- 加總看板 -->
+      <div class="custom-card p-4 bg-gradient-to-br from-sky-500 to-sky-600 text-white">
+        <h3 class="text-xs font-bold opacity-90 mb-1 flex items-center gap-1">
+          <span>💰 旅費收支即時結算看板</span>
+          <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">自動換算台幣</span>
+        </h3>
+        <div class="text-2xl font-bold mb-3">總支出約 NT$ {{ formatNum(totalExpenseTwd) }}</div>
+        
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/20 text-xs">
+          <div>
+            <p class="opacity-80">旅伴 A 已付 (台幣等值)</p>
+            <p class="font-bold text-sm">NT$ {{ formatNum(totalPaidByA) }}</p>
+          </div>
+          <div>
+            <p class="opacity-80">旅伴 B 已付 (台幣等值)</p>
+            <p class="font-bold text-sm">NT$ {{ formatNum(totalPaidByB) }}</p>
+          </div>
+        </div>
+
+        <div class="mt-3 p-2.5 bg-white/10 rounded-lg text-xs font-bold flex justify-between items-center border border-white/10">
+          <span>🤝 結算方式：</span>
+          <span class="bg-amber-400 text-slate-900 px-2 py-0.5 rounded-md text-[11px]">{{ settlementMessage }}</span>
+        </div>
+      </div>
+
+      <!-- 新增花費按鈕與表單 -->
+      <div class="custom-card p-4">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-plus-minus text-sky-500 mr-1"></i>新增一筆花費</h3>
+          <button @click="showAddExpense = !showAddExpense" class="text-xs text-sky-600 font-bold hover:underline">
+            {{ showAddExpense ? '收合表單 ▲' : '展開表單 ▼' }}
+          </button>
+        </div>
+
+        <form v-if="showAddExpense" @submit.prevent="addExpense" class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-500 mb-1">日期</label>
+              <input type="date" v-model="newExp.date" class="w-full p-2 border rounded-lg focus:outline-sky-500" required>
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1">項目名稱</label>
+              <input type="text" v-model="newExp.title" placeholder="如：大洋路團費、點心" class="w-full p-2 border rounded-lg focus:outline-sky-500" required>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-slate-500 mb-1">分類</label>
+              <select v-model="newExp.category" class="w-full p-2 border rounded-lg bg-white focus:outline-sky-500">
+                <option v-for="cat in categories" :value="cat">{{ cat }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1">金額</label>
+              <input type="number" step="0.01" v-model.number="newExp.amount" placeholder="金額" class="w-full p-2 border rounded-lg focus:outline-sky-500" required>
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1">幣別</label>
+              <select v-model="newExp.currency" class="w-full p-2 border rounded-lg bg-white focus:outline-sky-500">
+                <option value="AUD">AUD (澳幣)</option>
+                <option value="HKD">HKD (港幣)</option>
+                <option value="TWD">TWD (台幣)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-500 mb-1">誰付款</label>
+              <select v-model="newExp.payer" class="w-full p-2 border rounded-lg bg-white focus:outline-sky-500">
+                <option value="旅伴 A">旅伴 A</option>
+                <option value="旅伴 B">旅伴 B</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 rounded-lg transition-colors">
+                <i class="fa-solid fa-check mr-1"></i>新增支出
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- 花費清單 -->
+      <div class="custom-card p-4">
+        <h3 class="font-bold text-slate-800 text-sm mb-3">🧾 支出明細列表 ({{ expenses.length }} 筆)</h3>
+        <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+          <div v-for="(exp, index) in expenses" :key="index" class="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-xs">
+            <div class="flex-1 min-w-0 pr-2">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[9px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded-md font-bold">{{ exp.category }}</span>
+                <span class="text-slate-400 text-[10px]">{{ exp.date }}</span>
+              </div>
+              <p class="font-bold text-slate-800 truncate">{{ exp.title }}</p>
+              <p class="text-[10px] text-slate-400">付款：<span class="text-slate-600 font-medium">{{ exp.payer }}</span></p>
+            </div>
+            <div class="text-right flex items-center gap-2">
+              <div>
+                <p class="font-bold text-slate-800">{{ exp.amount }} {{ exp.currency }}</p>
+                <p class="text-[9px] text-slate-400">≈ NT$ {{ formatNum(Math.round(exp.amount * rates[exp.currency])) }}</p>
+              </div>
+              <button @click="deleteExpense(index)" class="text-rose-400 hover:text-rose-600 p-1">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+          <div v-if="expenses.length === 0" class="text-center py-6 text-slate-400 text-xs">
+            尚無花費記錄，快點擊上方新增吧！
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 第四頁：行李準備 ==================== -->
+    <div v-if="currentTab === 'packing'" class="space-y-4">
+      <!-- 進度條 -->
+      <div class="custom-card p-4">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-bold text-slate-800 text-sm">🎒 行李準備清單</h3>
+          <span class="text-xs font-bold text-sky-600">已完成 {{ packingProgress }}% ({{ packedCount }}/{{ packingList.length }})</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+          <div class="bg-sky-500 h-full transition-all duration-300" :style="{ width: packingProgress + '%' }"></div>
+        </div>
+      </div>
+
+      <!-- 新增行李物品 -->
+      <div class="custom-card p-3 flex gap-2">
+        <input type="text" v-model="newItemName" @keyup.enter="addPackingItem" placeholder="新增行李物品，例如：感冒藥..." class="flex-1 p-2 border rounded-xl text-xs focus:outline-sky-500">
+        <select v-model="newItemCategory" class="p-2 border rounded-xl text-xs bg-white focus:outline-sky-500">
+          <option v-for="cat in packingCategories" :value="cat">{{ cat }}</option>
+        </select>
+        <button @click="addPackingItem" class="bg-sky-500 hover:bg-sky-600 text-white px-3 py-2 rounded-xl text-xs font-bold">
+          加
+        </button>
+      </div>
+
+      <!-- 行李分類卡片 -->
+      <div v-for="cat in packingCategories" :key="cat" class="custom-card p-4">
+        <h4 class="font-bold text-slate-800 text-sm mb-2 pb-1 border-b border-dashed border-slate-100 flex justify-between items-center">
+          <span>{{ getPackingCatIcon(cat) }} {{ cat }}</span>
+          <span class="text-[10px] text-slate-400">({{ getCatPackedCount(cat) }}/{{ getCatTotalCount(cat) }})</span>
+        </h4>
+        
+        <div class="space-y-2">
+          <div v-for="item in getItemsByCat(cat)" :key="item.id" class="flex items-center justify-between text-xs py-1">
+            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0 select-none">
+              <input type="checkbox" v-model="item.checked" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+              <span :class="['truncate', item.checked ? 'line-through text-slate-400' : 'text-slate-700']">{{ item.name }}</span>
+            </label>
+            <button @click="deletePackingItem(item.id)" class="text-slate-300 hover:text-rose-500 p-1">
+              <i class="fa-regular fa-trash-can text-xs"></i>
+            </button>
+          </div>
+          <div v-if="getItemsByCat(cat).length === 0" class="text-slate-300 text-[11px] italic py-1">
+            無項目
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 第五頁：交通打卡 ==================== -->
+    <div v-if="currentTab === 'transit-spots'" class="space-y-4">
+      <!-- 交通攻略 -->
+      <div class="custom-card p-4">
+        <div class="flex items-center gap-2 mb-3 border-b pb-2 border-dashed border-sky-100">
+          <span class="text-xl">🚇</span>
+          <h2 class="text-base font-bold text-sky-900">三大城市交通指南</h2>
+        </div>
+        
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-sky-50/50 rounded-xl border border-sky-100">
+            <h4 class="font-bold text-sky-800 mb-1">🇦🇺 墨爾本 Melbourne</h4>
+            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+              <li><strong>Free Tram Zone</strong>：市中心劃定區域內搭電車免費，不需刷卡 (myki)。</li>
+              <li>跨區交通：購買 <strong>myki 卡</strong> 刷卡搭乘。</li>
+              <li>機場接駁：搭乘 <strong>SkyBus</strong> 直達南十字星車站 (Southern Cross)。</li>
+            </ul>
+          </div>
+          <div class="p-3 bg-amber-50/50 rounded-xl border border-amber-100">
+            <h4 class="font-bold text-amber-800 mb-1">🇦🇺 布里斯本 Brisbane</h4>
+            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+              <li><strong>go card</strong>：搭乘火車、渡輪、巴士必備，比單程便宜。</li>
+              <li>免費渡輪：<strong>CityHopper</strong> (紅色渡輪) 免費遊河。</li>
+              <li>機場往返：搭乘 <strong>Airtrain</strong> 直達中央車站 (Brisbane Central)。</li>
+            </ul>
+          </div>
+          <div class="p-3 bg-rose-50/50 rounded-xl border border-rose-100">
+            <h4 class="font-bold text-rose-800 mb-1">🇭🇰 香港 Hong Kong</h4>
+            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+              <li><strong>八達通 (Octopus)</strong>：搭地鐵、叮叮車、天星小輪與便利店全能卡。</li>
+              <li>機場接駁：搭乘 <strong>機場巴士 A21</strong> 直達旺角維景酒店門口附近。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 打卡景點靈感 -->
+      <div class="custom-card p-4">
+        <div class="flex items-center gap-2 mb-3 border-b pb-2 border-dashed border-sky-100">
+          <span class="text-xl">📸</span>
+          <h2 class="text-base font-bold text-sky-900">精選打卡景點 & 美食推薦</h2>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 text-xs">
+          <div v-for="spot in mustVisitSpots" :key="spot.title" class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex gap-2">
+            <div class="text-xl">{{ spot.icon }}</div>
+            <div>
+              <h4 class="font-bold text-slate-800">{{ spot.title }}</h4>
+              <p class="text-slate-500 mt-0.5">{{ spot.desc }}</p>
+              <span class="inline-block mt-1 text-[9px] bg-sky-50 text-sky-700 px-1.5 py-0.5 rounded font-bold">{{ spot.city }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 共編分享彈窗 -->
+    <div v-if="showCollabModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl p-5 max-w-sm w-full space-y-4">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h3 class="font-bold text-slate-800 text-base">👥 旅伴多人即時共編</h3>
+          <button @click="showCollabModal = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          您可以複製當前網頁狀態資料，直接發送給旅伴匯入；或是分享共編連結！
+        </p>
+        <div class="space-y-2">
+          <button @click="copySyncData" class="w-full py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-xs font-bold transition-all">
+            <i class="fa-regular fa-copy mr-1"></i>複製同步資料 (JSON)
+          </button>
+          <button @click="importSyncData" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all">
+            <i class="fa-solid fa-file-import mr-1"></i>匯入旅伴更新資料
+          </button>
+        </div>
+        <div class="p-2 bg-amber-50 text-amber-900 rounded-xl text-[10px] text-center border border-amber-100">
+          💡 本手冊所有新增、勾選與記帳資料皆會自動儲存在本地瀏覽器！
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const { createApp, ref, computed, watch } = Vue;
+
+    createApp({
+      setup() {
+        const currentTab = ref('flights-stays');
+        const showCollabModal = ref(false);
+        const showAddExpense = ref(true);
+        const activeDayIndex = ref(0);
+
+        const tabs = [
+          { id: 'flights-stays', name: '航班住宿', icon: '✈️' },
+          { id: 'itinerary', name: '每日行程', icon: '📅' },
+          { id: 'ledger', name: '記帳分帳', icon: '💰' },
+          { id: 'packing', name: '行李準備', icon: '🎒' },
+          { id: 'transit-spots', name: '交通打卡', icon: '🚇' }
+        ];
+
+        // 航班資料
+        const flights = [
+          { tag: '去程段', tagClass: 'bg-emerald-100 text-emerald-800', date: '2/17 (二) - 2/18 (三)', from: '台北 TPE 20:15', to: '墨爾本 MEL 12:30', duration: '約 11 小時 15 分', depTime: '20:15', arrTime: '12:30' },
+          { tag: '中途澳洲內陸', tagClass: 'bg-sky-100 text-sky-800', date: '2/24 (二)', from: '墨爾本 MEL 20:30', to: '布里斯本 BNE 22:00', duration: '約 1 小時 30 分', depTime: '20:30', arrTime: '22:00' },
+          { tag: '跨國中途', tagClass: 'bg-purple-100 text-purple-800', date: '3/01 (六)', from: '布里斯本 BNE 12:15', to: '香港 HKG 19:05', duration: '約 8 小時 50 分', depTime: '12:15', arrTime: '19:05' },
+          { tag: '回程段', tagClass: 'bg-rose-100 text-rose-800', date: '3/02 (日)', from: '香港 HKG 14:05', to: '台北 TPE 15:50', duration: '約 1 小時 45 分', depTime: '14:05', arrTime: '15:50' }
+        ];
+
+        // 住宿資料
+        const hotels = [
+          { city: '墨爾本 (前)', dates: '2/18 - 2/22', nights: 4, name: 'Citadines on Bourke Melbourne', address: '131-135 Bourke St, Melbourne VIC 3000', note: '位於墨爾本免費電車區 (Free Tram Zone)，公寓式附廚房、生活便利', tagClass: 'bg-sky-100 text-sky-800' },
+          { city: '墨爾本 (後)', dates: '2/22 - 2/24', nights: 2, name: 'Causeway 353 Hotel', address: '353 Little Collins St, Melbourne VIC 3000', note: '緊鄰市中心經典小巷與咖啡商圈，步行至聯邦廣場與電車站超方便', tagClass: 'bg-sky-100 text-sky-800' },
+          { city: '布里斯本 (前)', dates: '2/24 - 2/27', nights: 3, name: 'CLLIX Brisbane Skytower Apartments', address: '222 Margaret St, Brisbane City QLD 4000', note: '超高層公寓景觀地標，緊鄰布里斯本城市植物園與皇后街購物中心', tagClass: 'bg-amber-100 text-amber-800' },
+          { city: '布里斯本 (後)', dates: '2/27 - 3/01', nights: 2, name: '262 Troughton Accommodation', address: '262 Troughton Rd, Sunnybank / Coopers Plains QLD 4108', note: '南區安靜高 CP 值便利住宿，靠近華人美食生活圈與大眾運輸站點', tagClass: 'bg-amber-100 text-amber-800' },
+          { city: '香港', dates: '3/01 - 3/02', nights: 1, name: '旺角維景酒店 (Metropark Hotel Mongkok)', address: '香港九龍旺角荔枝角道22號 (近港鐵太子站 C2 出口)', note: '交通四通八達，周邊旺角小吃林立，往返機場巴士 A21 直達飯店旁', tagClass: 'bg-rose-100 text-rose-800' }
+        ];
+
+        // 每日行程 (2/18 - 3/2 共13天)
+        const itineraryDays = [
+          {
+            date: '2/18 (三)', city: '墨爾本', stay: 'Citadines on Bourke', desc: '抵達首日 · 市區漫遊',
+            items: [
+              { time: '12:30', duration: '1h', transport: '巴士', spot: '抵達墨爾本機場 (MEL) ➔ SkyBus 直達市區', note: '領取行李、辦理入境與網路卡，搭乘 SkyBus 至南十字星車站。' },
+              { time: '14:30', duration: '30m', transport: '電車', spot: '飯店 Check-in 辦理入住', note: '入住 Citadines on Bourke Melbourne 卸下行李稍作休息。' },
+              { time: '15:30', duration: '2.5h', transport: '步行', spot: '市中心地標：弗林德斯街車站 & 聯邦廣場', note: '漫步聖保羅大教堂、雅拉河畔，熟悉免費電車區路線。' },
+              { time: '18:30', duration: '1.5h', transport: '步行', spot: '晚餐：Chin Chin 現代南洋料理 / 墨爾本餐酒館', note: '享受墨爾本第一頓晚餐，回飯店前超市採買生活備品。' }
+            ]
+          },
+          {
+            date: '2/19 (四)', city: '墨爾本', stay: 'Citadines on Bourke', desc: '經典咖啡與英倫文藝',
+            items: [
+              { time: '09:00', duration: '1.5h', transport: '步行', spot: '墨爾本咖啡文化巡禮：Patricia Coffee Travelers / Brother Baba Budan', note: '品嚐經典 Flat White 與特色烘焙咖啡。' },
+              { time: '11:00', duration: '2h', transport: '電車', spot: '維多利亞州立圖書館 (State Library Victoria)', note: '參觀絕美八角閱覽室 La Trobe Reading Room。' },
+              { time: '13:30', duration: '2.5h', transport: '步行', spot: '皇家拱廊 (Royal Arcade) & 霍西爾巷塗鴉牆 (Hosier Lane)', note: '品嚐 Koko Black 巧克力、欣賞街頭塗鴉藝術。' },
+              { time: '16:30', duration: '2h', transport: '電車', spot: '維多利亞國家美術館 (NGV International)', note: '免費參觀國際館，感受當代藝術。' }
+            ]
+          },
+          {
+            date: '2/20 (五)', city: '墨爾本', stay: 'Citadines on Bourke', desc: '大洋路自然奇景一日遊',
+            items: [
+              { time: '07:30', duration: '3h', transport: '自駕/一日團', spot: '出發大洋路 (Great Ocean Road) 經典公路之旅', note: '途經 Memorial Arch 大洋路拱門、小鎮洛恩 (Lorne)。' },
+              { time: '12:00', duration: '1.5h', transport: '步行', spot: '阿波羅灣 (Apollo Bay) 午餐與濱海散步', note: '享用當地海鮮/炸魚薯條。' },
+              { time: '14:30', duration: '2h', transport: '車程', spot: '十二門徒石 (Twelve Apostles) & 洛克阿德峽谷 (Loch Ard Gorge)', note: '大自然鬼斧神工壯麗海岸線，拍照打卡聖地。' },
+              { time: '17:00', duration: '3.5h', transport: '車程', spot: '啟程返回墨爾本市區', note: '預計 20:30 抵達市區享用晚餐。' }
+            ]
+          },
+          {
+            date: '2/21 (六)', city: '墨爾本', stay: 'Citadines on Bourke', desc: '蒸汽火車 & 企鵝歸巢',
+            items: [
+              { time: '08:30', duration: '1.5h', transport: '火車/專車', spot: '普芬比利蒸汽小火車 (Puffing Billy Railway)', note: '搭乘百年古董蒸汽火車，腳懸空穿梭丹頓農山脈森林。' },
+              { time: '13:00', duration: '1.5h', transport: '步行', spot: '小鎮 Olinda / Sassafras 午餐與下午茶', note: '體驗英式傳統司康與山城漫步。' },
+              { time: '16:00', duration: '2h', transport: '專車', spot: '菲利普島 (Phillip Island) 諾比司角 (The Nobbies)', note: '欣賞海濱懸崖與野生海豹棲息地。' },
+              { time: '19:30', duration: '2h', transport: '步行', spot: '菲利普島企鵝歸巢看台 (Penguin Parade)', note: '夜幕低垂時觀看世界上最小的神仙企鵝搖擺上岸歸巢 (需提早購票)。' }
+            ]
+          },
+          {
+            date: '2/22 (日)', city: '墨爾本', stay: 'Causeway 353 Hotel', desc: '百年市場與聖基爾達夕陽',
+            items: [
+              { time: '09:00', duration: '2h', transport: '電車', spot: '維多利亞女王市場 (Queen Victoria Market)', note: '逛百年市集、品嚐熱果醬甜甜圈、手作起司與熟食。' },
+              { time: '11:30', duration: '1h', transport: '步行', spot: '換飯店至 Causeway 353 Hotel 辦理入住', note: '移動至 Little Collins St 市中心核心飯店。' },
+              { time: '13:30', duration: '2.5h', transport: '電車', spot: '南墨爾本市場 (South Melbourne Market) 尋寶', note: '必吃現開生蠔與南墨爾本點心。' },
+              { time: '16:30', duration: '3h', transport: '電車', spot: '聖基爾達海灘 (St Kilda Beach) & 碼頭夕陽', note: '漫步夕陽海灘，尋找 St Kilda 碼頭防波堤的小企鵝。' }
+            ]
+          },
+          {
+            date: '2/23 (一)', city: '墨爾本', stay: 'Causeway 353 Hotel', desc: '花園綠意與高空夜景',
+            items: [
+              { time: '09:30', duration: '2h', transport: '電車/步行', spot: '皇家植物園 (Royal Botanic Gardens) & 戰爭紀念館', note: '在市區綠肺散步，登上戰爭紀念館露台鳥瞰墨爾本天際線。' },
+              { time: '12:30', duration: '1.5h', transport: '步行', spot: '義大利街 Lygon Street 午餐', note: '品嚐義式披薩、義大利麵與義式冰淇淋 (Gelato)。' },
+              { time: '15:00', duration: '2.5h', transport: '電車', spot: 'DFO South Wharf 暢貨中心購物', note: '亞拉河南岸購物趣。' },
+              { time: '18:30', duration: '2h', transport: '步行', spot: '尤里卡 88 觀景台 (Eureka Skydeck) 高空夜景', note: '俯瞰整個墨爾本夜間璀璨燈火。' }
+            ]
+          },
+          {
+            date: '2/24 (二)', city: '墨爾本 ➔ 布里斯本', stay: 'CLLIX Skytower', desc: '前進昆士蘭布里斯本',
+            items: [
+              { time: '10:00', duration: '2.5h', transport: '步行', spot: '市區採買、澳洲伴手禮補貨', note: '買咖啡豆、綿羊油、茶樹護膚品，享用最後的墨爾本早午餐。' },
+              { time: '17:30', duration: '1h', transport: 'SkyBus', spot: '前往墨爾本機場 (MEL)', note: '辦理國內線登機手續。' },
+              { time: '20:30', duration: '1.5h', transport: '飛機', spot: '搭乘國內線航班前往布里斯本 (BNE)', note: '20:30 起飛，22:00 抵達布里斯本。' },
+              { time: '22:30', duration: '1h', transport: '火車/計程車', spot: '抵達 CLLIX Brisbane Skytower Apartments 入住', note: '辦理入住，入住超高層地標公寓。' }
+            ]
+          },
+          {
+            date: '2/25 (三)', city: '布里斯本', stay: 'CLLIX Skytower', desc: '陽光之都初體驗',
+            items: [
+              { time: '09:30', duration: '2h', transport: '步行', spot: '皇后街購物中心 (Queen Street Mall) & 市政廳鐘樓', note: '布里斯本最繁華商圈，參觀古老市政廳與鐘樓。' },
+              { time: '12:00', duration: '1.5h', transport: '步行', spot: '午餐：市區多國風味餐廳', note: '享用河畔景觀午餐。' },
+              { time: '14:00', duration: '3h', transport: '步行/渡輪', spot: '南岸公園 (South Bank Parklands) 人工沙灘', note: '體驗市中心人工白沙灘 Streets Beach，搭乘布里斯本摩天輪。' },
+              { time: '18:00', duration: '2h', transport: '渡輪 CityCat', spot: '搭乘 CityCat 欣賞布里斯本河落日與夜景', note: '河畔漫步與晚餐。' }
+            ]
+          },
+          {
+            date: '2/26 (四)', city: '布里斯本', stay: 'CLLIX Skytower', desc: '無尾熊抱抱與高空夜景',
+            items: [
+              { time: '09:00', duration: '3.5h', transport: '巴士/渡輪', spot: '龍柏無尾熊保護區 (Lone Pine Koala Sanctuary)', note: '世界歷史最悠久無尾熊保護區，可親自抱無尾熊拍照、餵袋鼠。' },
+              { time: '13:30', duration: '1.5h', transport: '巴士', spot: '庫薩山觀景台 (Mount Coot-tha Summit)', note: '眺望大布里斯本市區全景，在山頂咖啡廳享用午茶。' },
+              { time: '16:00', duration: '2.5h', transport: '步行', spot: '布里斯本城市植物園 (City Botanic Gardens)', note: '散步回飯店附近，享受陽光午後。' },
+              { time: '19:00', duration: '2h', transport: '步行', spot: '故事橋 (Story Bridge) 漫步與河畔啤酒屋餐酒', note: 'Howard Smith Wharves 享受在地精釀啤酒與夜景。' }
+            ]
+          },
+          {
+            date: '2/27 (五)', city: '布里斯本', stay: '262 Troughton', desc: '移動至南區與貨櫃市集',
+            items: [
+              { time: '10:00', duration: '1h', transport: '計程車/火車', spot: '退房並移動至 262 Troughton Accommodation 入住', note: '移動至布里斯本南區住宿。' },
+              { time: '12:00', duration: '2h', transport: '步行/巴士', spot: 'Sunnybank 亞洲美食午餐探索', note: '享用布里斯本著名的華人美食商圈與點心。' },
+              { time: '14:30', duration: '2.5h', transport: '巴士', spot: '布里斯本發電廠文藝區 (Brisbane Powerhouse) & 新農場公園', note: '紅磚工業風藝術空間、河畔散步。' },
+              { time: '17:30', duration: '2.5h', transport: '渡輪/專車', spot: 'Eat Street Northshore 貨櫃夜市', note: '超人氣繽紛美食貨櫃夜市，品嚐各國小吃與現場演奏 (週五/六限定)。' }
+            ]
+          },
+          {
+            date: '2/28 (六)', city: '布里斯本', stay: '262 Troughton', desc: '黃金海岸衝浪者天堂一日遊',
+            items: [
+              { time: '08:30', duration: '1.5h', transport: '火車+輕軌', spot: '前往黃金海岸衝浪者天堂 (Surfers Paradise)', note: '搭乘火車前往 Gold Coast，轉乘輕軌抵達海灘。' },
+              { time: '10:30', duration: '3h', transport: '步行', spot: '衝浪者天堂白沙灘與海濱市集漫步', note: '享受陽光、沙灘與海浪，漫步熱鬧商圈。' },
+              { time: '14:00', duration: '2h', transport: '步行', spot: 'Q1 大廈 SkyPoint 觀景台 (77樓)', note: '360度鳥瞰無邊際黃金海岸沙灘與運河景觀。' },
+              { time: '17:00', duration: '1.5h', transport: '大眾運輸', spot: '返程布里斯本南區', note: '回住宿處稍事休息，晚餐於 Sunnybank 享用。' }
+            ]
+          },
+          {
+            date: '3/01 (六)', city: '布里斯本 ➔ 香港', stay: '旺角維景酒店', desc: '飛向東方之珠香港',
+            items: [
+              { time: '09:00', duration: '1h', transport: '大眾運輸', spot: '前往布里斯本機場 (BNE)', note: '提早抵達辦理國際線登機與出境手續。' },
+              { time: '12:15', duration: '8h 50m', transport: '飛機', spot: '搭乘跨國航班飛往香港 (HKG)', note: '航程約 8 小時 50 分鐘，在機上休息看電影。' },
+              { time: '19:05', duration: '1h', transport: '機場巴士 A21', spot: '抵達香港國際機場，搭 A21 巴士直達旺角', note: '入境香港，購買八達通卡，搭 A21 巴士至旺角維景酒店。' },
+              { time: '21:00', duration: '1.5h', transport: '步行', spot: '飯店 Check-in & 旺角/廟街夜市宵夜', note: '品嚐大排檔、港式煲仔飯、咖哩魚蛋。' }
+            ]
+          },
+          {
+            date: '3/02 (日)', city: '香港 ➔ 台北', stay: '溫暖的家', desc: '維港散步與返台',
+            items: [
+              { time: '08:30', duration: '1.5h', transport: '步行', spot: '港式早茶：金華冰廳 (菠蘿油/絲襪奶茶) 或 添好運', note: '體驗香港道地早茶。' },
+              { time: '10:15', duration: '1.5h', transport: '港鐵+天星小輪', spot: '尖沙咀星光大道 & 維多利亞港海濱', note: '遠眺港島天際線，搭天星小輪微體驗。' },
+              { time: '11:45', duration: '1h', transport: '機場快線/巴士', spot: '出發前往香港國際機場 (HKG)', note: '辦理託運、入關與免稅店補貨 (伴手禮/曲奇)。' },
+              { time: '14:05', duration: '1h 45m', transport: '飛機', spot: '航班起飛返台 ➔ 15:50 抵達台灣 (TPE)', note: '結束 13 天精彩豐富的雙人澳港旅程！' }
+            ]
+          }
+        ];
+
+        // 記帳資料 (預設初始資料，可增刪改)
+        const expenses = ref([
+          { date: '2027-02-17', title: '澳洲 ETA 電子簽證 (雙人)', category: '門票/簽證', amount: 40, currency: 'AUD', payer: '旅伴 A' },
+          { date: '2027-02-18', title: '墨爾本 SkyBus 來回票 (2人)', category: '交通', amount: 72, currency: 'AUD', payer: '旅伴 B' },
+          { date: '2027-02-18', title: 'Citadines 4晚住宿費', category: '住宿', amount: 840, currency: 'AUD', payer: '旅伴 A' },
+          { date: '2027-02-19', title: 'Patricia Coffee 早晨咖啡與點心', category: '餐飲', amount: 28, currency: 'AUD', payer: '旅伴 B' },
+          { date: '2027-02-20', title: '大洋路一日遊團費 (雙人)', category: '行程門票', amount: 240, currency: 'AUD', payer: '旅伴 A' },
+          { date: '2027-02-21', title: '普芬比利火車票 (雙人)', category: '行程門票', amount: 156, currency: 'AUD', payer: '旅伴 B' },
+          { date: '2027-02-24', title: 'CLLIX 住宿費 (3晚)', category: '住宿', amount: 620, currency: 'AUD', payer: '旅伴 A' },
+          { date: '2027-03-01', title: '香港旺角維景酒店住宿', category: '住宿', amount: 920, currency: 'HKD', payer: '旅伴 B' }
+        ]);
+
+        const categories = ['餐飲', '住宿', '交通', '行程門票', '伴手禮', '雜支'];
+        const rates = { AUD: 21.5, HKD: 4.1, TWD: 1.0 };
+
+        const newExp = ref({
+          date: '2027-02-18',
+          title: '',
+          category: '餐飲',
+          amount: null,
+          currency: 'AUD',
+          payer: '旅伴 A'
+        });
+
+        // 記帳計算
+        const totalExpenseTwd = computed(() => {
+          return expenses.value.reduce((sum, item) => sum + (item.amount * (rates[item.currency] || 1)), 0);
+        });
+
+        const totalPaidByA = computed(() => {
+          return expenses.value.filter(e => e.payer === '旅伴 A').reduce((sum, item) => sum + (item.amount * (rates[item.currency] || 1)), 0);
+        });
+
+        const totalPaidByB = computed(() => {
+          return expenses.value.filter(e => e.payer === '旅伴 B').reduce((sum, item) => sum + (item.amount * (rates[item.currency] || 1)), 0);
+        });
+
+        const settlementMessage = computed(() => {
+          const half = totalExpenseTwd.value / 2;
+          const diff = totalPaidByA.value - half;
+          if (Math.abs(diff) < 5) return '目前雙人平分剛好！';
+          return diff > 0 
+            ? `旅伴 B 應付給 旅伴 A NT$ ${formatNum(Math.round(diff))}`
+            : `旅伴 A 應付給 旅伴 B NT$ ${formatNum(Math.round(Math.abs(diff)))}`;
+        });
+
+        function formatNum(val) {
+          return new Intl.NumberFormat('zh-TW').format(val);
+        }
+
+        function addExpense() {
+          if (!newExp.value.title || !newExp.value.amount) return;
+          expenses.value.push({ ...newExp.value });
+          newExp.value.title = '';
+          newExp.value.amount = null;
+        }
+
+        function deleteExpense(idx) {
+          expenses.value.splice(idx, 1);
+        }
+
+        // 行李清單
+        const packingList = ref([
+          // 證件
+          { id: 1, cat: '重要證件', name: '護照 (效期6個月以上)', checked: true },
+          { id: 2, cat: '重要證件', name: '澳洲 ETA 電子簽證印本', checked: true },
+          { id: 3, cat: '重要證件', name: '香港網上申報登記印本', checked: false },
+          { id: 4, cat: '重要證件', name: '外幣現金 (澳幣、港幣) + 信用卡', checked: true },
+          { id: 5, cat: '重要證件', name: '機票與飯店訂房確認單', checked: false },
+          // 電器
+          { id: 6, cat: '電器與轉接頭', name: '澳洲八字型轉接頭 (Type I)', checked: true },
+          { id: 7, cat: '電器與轉接頭', name: '香港英規三腳轉接頭 (Type G)', checked: false },
+          { id: 8, cat: '電器與轉接頭', name: '行動電源 (隨身帶、不託運)', checked: true },
+          { id: 9, cat: '電器與轉接頭', name: '澳洲 eSIM / 網卡 + 香港網卡', checked: false },
+          { id: 10, cat: '電器與轉接頭', name: '充電線與多孔充電頭', checked: true },
+          // 衣物
+          { id: 11, cat: '衣物與穿戴', name: '薄外套、防風防雨外套 (大洋路防風)', checked: true },
+          { id: 12, cat: '衣物與穿戴', name: '短袖衣服 & 換洗衣物 (5-6套)', checked: false },
+          { id: 13, cat: '衣物與穿戴', name: '好走的運動鞋/步行鞋', checked: true },
+          { id: 14, cat: '衣物與穿戴', name: '太陽眼鏡 & 遮陽帽', checked: false },
+          { id: 15, cat: '衣物與穿戴', name: '泳衣 (南岸人工沙灘/黃金海岸用)', checked: false },
+          // 藥品
+          { id: 16, cat: '個人藥品', name: '常備感冒藥、止痛藥、腸胃藥', checked: true },
+          { id: 17, cat: '個人藥品', name: '防蚊液、暈車藥 (大洋路多彎)', checked: false },
+          { id: 18, cat: '個人藥品', name: '高係數防曬乳 (澳洲紫外線強)', checked: true },
+          // 雜物
+          { id: 19, cat: '日常雜物', name: '摺疊傘/輕便雨衣', checked: false },
+          { id: 20, cat: '日常雜物', name: '環保購物袋 (澳洲超市不免費提供)', checked: true },
+          { id: 21, cat: '日常雜物', name: '盥洗小樣與保濕乳液', checked: false }
+        ]);
+
+        const packingCategories = ['重要證件', '電器與轉接頭', '衣物與穿戴', '個人藥品', '日常雜物'];
+        const newItemName = ref('');
+        const newItemCategory = ref('重要證件');
+
+        const packedCount = computed(() => packingList.value.filter(i => i.checked).length);
+        const packingProgress = computed(() => {
+          if (!packingList.value.length) return 0;
+          return Math.round((packedCount.value / packingList.value.length) * 100);
+        });
+
+        function getItemsByCat(cat) {
+          return packingList.value.filter(i => i.cat === cat);
+        }
+        function getCatPackedCount(cat) {
+          return packingList.value.filter(i => i.cat === cat && i.checked).length;
+        }
+        function getCatTotalCount(cat) {
+          return packingList.value.filter(i => i.cat === cat).length;
+        }
+        function getPackingCatIcon(cat) {
+          const icons = { '重要證件': '🎫', '電器與轉接頭': '🔌', '衣物與穿戴': '👕', '個人藥品': '💊', '日常雜物': '🎒' };
+          return icons[cat] || '📦';
+        }
+
+        function addPackingItem() {
+          if (!newItemName.value.trim()) return;
+          packingList.value.push({
+            id: Date.now(),
+            cat: newItemCategory.value,
+            name: newItemName.value.trim(),
+            checked: false
+          });
+          newItemName.value = '';
+        }
+
+        function deletePackingItem(id) {
+          packingList.value = packingList.value.filter(i => i.id !== id);
+        }
+
+        // 打卡與景點
+        const mustVisitSpots = [
+          { city: '墨爾本', icon: '🐧', title: '菲利普島神仙小企鵝歸巢', desc: '傍晚觀看成群野生藍企鵝搖擺上岸的超萌畫面。' },
+          { city: '墨爾本', icon: '🌊', title: '大洋路十二門徒石', desc: '世界級海岸公路奇景，觀賞壯觀海蝕岩柱。' },
+          { city: '墨爾本', icon: '☕️', title: '巷弄咖啡與 Patricia Coffee', desc: '墨爾本靈魂 Flat White 與世界級可頌 Lune。' },
+          { city: '布里斯本', icon: '🐨', title: '龍柏無尾熊保護區', desc: '親自抱無尾熊拍照、餵食袋鼠，近距離互動。' },
+          { city: '布里斯本', icon: '🏖️', title: '南岸公園 Streets Beach', desc: '市中心唯一人工白沙灘，在河畔沙灘悠閒日光浴。' },
+          { city: '布里斯本', icon: '🌉', title: '故事橋與河畔精釀啤酒', desc: '傍晚漫步故事橋，在 Howard Smith Wharves 享受美酒。' },
+          { city: '香港', icon: '🥟', title: '旺角金華冰廳與港式早茶', desc: '品嚐最經典冰火菠蘿油、絲襪奶茶與點心。' },
+          { city: '香港', icon: '🚢', title: '維多利亞港天星小輪', desc: '搭乘百年小輪，飽覽維港璀璨天際線夜景。' }
+        ];
+
+        // 同步資料複製與匯入
+        function copySyncData() {
+          const data = {
+            expenses: expenses.value,
+            packingList: packingList.value
+          };
+          navigator.clipboard.writeText(JSON.stringify(data, null, 2))
+            .then(() => alert('已複製同步 JSON 資料到剪貼簿！發送給旅伴即可匯入。'))
+            .catch(() => alert('複製失敗，請手動複製。'));
+        }
+
+        function importSyncData() {
+          const input = prompt('請貼上旅伴分享的同步 JSON 資料：');
+          if (!input) return;
+          try {
+            const data = JSON.parse(input);
+            if (data.expenses) expenses.value = data.expenses;
+            if (data.packingList) packingList.value = data.packingList;
+            alert('資料匯入成功！已與旅伴資料同步。');
+          } catch (e) {
+            alert('匯入失敗，請確認格式是否正確。');
+          }
+        }
+
+        // LocalStorage 持久化
+        watch([expenses, packingList], () => {
+          localStorage.setItem('travel_expenses', JSON.stringify(expenses.value));
+          localStorage.setItem('travel_packing', JSON.stringify(packingList.value));
+        }, { deep: true });
+
+        // 初始化讀取 LocalStorage
+        const savedExp = localStorage.getItem('travel_expenses');
+        if (savedExp) expenses.value = JSON.parse(savedExp);
+        const savedPacking = localStorage.getItem('travel_packing');
+        if (savedPacking) packingList.value = JSON.parse(savedPacking);
+
+        return {
+          currentTab,
+          tabs,
+          showCollabModal,
+          showAddExpense,
+          activeDayIndex,
+          flights,
+          hotels,
+          itineraryDays,
+          expenses,
+          categories,
+          rates,
+          newExp,
+          totalExpenseTwd,
+          totalPaidByA,
+          totalPaidByB,
+          settlementMessage,
+          formatNum,
+          addExpense,
+          deleteExpense,
+          packingList,
+          packingCategories,
+          newItemName,
+          newItemCategory,
+          packedCount,
+          packingProgress,
+          getItemsByCat,
+          getCatPackedCount,
+          getCatTotalCount,
+          getPackingCatIcon,
+          addPackingItem,
+          deletePackingItem,
+          mustVisitSpots,
+          copySyncData,
+          importSyncData
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
